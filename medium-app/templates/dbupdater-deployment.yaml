@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "medium-app.fullname" . }}-dbupdater
+spec:
+  replicas: {{ .Values.dbupdater.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "medium-app.name" . }}
+      component: dbupdater
+  template:
+    metadata:
+      labels:
+        app: {{ include "medium-app.name" . }}
+        component: dbupdater
+    spec:
+      containers:
+      - name: dbupdater
+        image: {{ .Values.dbupdater.image }}
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "medium-app.fullname" . }}-db-secret
+              key: DATABASE_URL
+        volumeMounts:
+        - name: updates
+          mountPath: /app/updates
+        - name: processed
+          mountPath: /app/processed
+      volumes:
+      - name: updates
+        persistentVolumeClaim:
+          claimName: {{ include "medium-app.fullname" . }}-updates
+      - name: processed
+        persistentVolumeClaim:
+          claimName: {{ include "medium-app.fullname" . }}-processed

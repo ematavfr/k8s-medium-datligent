@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "medium-app.fullname" . }}-backend
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "medium-app.name" . }}
+      component: backend
+  template:
+    metadata:
+      labels:
+        app: {{ include "medium-app.name" . }}
+        component: backend
+    spec:
+      containers:
+      - name: backend
+        image: {{ .Values.backend.image }}
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "medium-app.fullname" . }}-db-secret
+              key: DATABASE_URL
+        ports:
+        - containerPort: {{ .Values.backend.port }}
